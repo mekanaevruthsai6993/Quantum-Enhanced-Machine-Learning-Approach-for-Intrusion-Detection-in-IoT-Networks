@@ -1,0 +1,19 @@
+# Security
+
+Quantum Security Operations is a local, authenticated evidence application. First administrator setup is restricted to a loopback connection. No default credentials are shipped. Passwords use salted scrypt, session and device tokens are stored as SHA-256 digests, and browser sessions use HttpOnly SameSite cookies with expiration and revocation. Enable `QSO_SECURE_COOKIES=true` behind HTTPS.
+
+Cookie-authenticated writes require `X-CSRF-Token`; permitted browser origins come from `QSO_ORIGINS`. Server-side permissions cover read, analysis, incident management, research execution, capture, hardware, reports, administration and hunting. UI visibility is not the authorization boundary. Device credentials are separate from analyst sessions and are shown only when issued or rotated.
+
+Optional [account recovery](docs/ACCOUNT_RECOVERY.md) requires an email previously verified by a signed-in user who supplies their current password. Normal password login remains unchanged. Recovery codes are random, hashed, expiring and limited to five attempts; code verification grants a short-lived, single-use recovery permission for the user to choose password update or sign-in. Either action consumes it atomically, preventing reuse across actions. Account activity, credential version and registered email are checked again when it is consumed. Successful resets revoke all existing sessions and preserve account roles. Unknown-address responses are generic, requests are throttled, SMTP requires certificate-verified STARTTLS, and no verification code is returned by the API. This recovery mechanism is not mandatory login MFA.
+
+Incoming feature values and reported metrics must be finite numbers. Inference verifies the exact source feature contract and approved artifact hashes. Artifact downloads stay within approved source, deployment and experiment directories. Arbitrary uploaded pickle loading, user-supplied shell commands and arbitrary SQL execution are not supported. CSV report cells with formula-leading characters are escaped.
+
+Capture must identify an authorized interface and explicit scope. Device registration, credential rotation/revocation, analysis, incidents, research and reports are audited. No autonomous containment or active attack generation is performed. Test and synthetic records retain source mode and do not become realtime observations.
+
+Audit entries include a chained hash. This detects changes relative to retained checkpoints; it is not protection against an administrator who can rewrite the entire database. Independent signed checkpoints and retention infrastructure are not implemented. SQLite is not encrypted by this application: protect the data directory, backups and `.env` with operating-system permissions and disk encryption where required.
+
+Research execution runs trusted supplied scripts in isolated copies with original-source write protection. It is not an OS sandbox for untrusted arbitrary code. Do not add unaudited scripts or deserializable model artifacts to trusted manifests. Restrict research privileges and monitor available memory/disk; original full-dataset training can be expensive.
+
+Push subscriptions are restricted to approved HTTPS browser push service hosts. SMTP/Web Push credentials stay in environment variables. Provider success is recorded only after a real delivery call succeeds. AI provider use and speech permissions require configuration/consent; do not send sensitive evidence to an unapproved provider.
+
+MFA enrollment, external identity federation, independent audit signing, multi-node authorization and production load testing remain unavailable/unverified. This document is an implementation description, not a security certification. See [runtime_blockers.md](docs/runtime_blockers.md) and the validation report for actual tested boundaries.

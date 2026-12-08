@@ -1,0 +1,18 @@
+.git
+.env
+.venv
+.agents
+.codex
+data
+artifacts
+Classical Machine Learning
+Pure Quantum
+Hybrid Quantum
+frontend/node_modules
+frontend/dist
+**/__pycache__
+**/*.pyc
+**/*.log
+.pytest_cache
+pytest-cache-files-*
+firmware/esp32/secrets.h

@@ -1,0 +1,15 @@
+# Experiment Studio
+
+Start directly inside **Classical AI studio**, **Pure quantum lab**, or **Hybrid quantum lab**: choose **Run experiment**, confirm local compute, then **Start Experiment**. The same reusable execution view serves every lab. The existing **Phase graph** tab contains only source-defined workflow steps and dependencies. **Experiment runs** is the shared history and evidence viewer; starting an experiment does not require that page.
+
+A full run selects one lab and its complete configured graph. Classical has seven original script phases. Pure Quantum derives phases directly from markdown headings in `Final Quantum.ipynb`, preserving their original order and names. Hybrid executes its three original script boundaries; its original source-function graph remains available in Phase graph. Function observations expose internal work without inventing additional independently runnable phases.
+
+Execution states are `QUEUED`, `INITIALIZING`, `RUNNING`, `PROCESSING OUTPUT`, `COMPLETE`, with `FAILED`, `BLOCKED` and `CANCELLED` when applicable. Live logs, elapsed time, timestamps, dependencies and artifacts come from the backend. Progress is the count of completed configured phases, never an invented intra-phase percentage. Recorded circuit metadata, callback values and compute operations are shown only when the executing source exposes them. Missing values read **Not recorded**.
+
+`data/runs/<child-id>/workspace` contains byte-preserving source copies. Every phase retains its own immutable copy of changed outputs before later phases can overwrite working files. Source hashes and integration adaptations are recorded beside the workspace. The original research roots remain read-only. Notebook integration redirects the Colab base directory into the isolated workspace, uses staged local datasets, and runs installed-package version checks without installing packages during experiments. An unavailable Google Drive export is visibly blocked even if the original cell catches its exception; local outputs remain downloadable.
+
+Cancellation terminates the active subprocess and retains completed evidence. Stale workers fail unfinished records without automatic retry or training. Explicit script retries use a new workspace and retained dependencies. Notebook partial retries are rejected because in-memory fitted state cannot safely be reconstructed by skipping cells; a new complete run requires explicit confirmation.
+
+The report-only API profile still supports source-preserved Classical comparison and Hybrid plots without model fitting. Pure Quantum does not have an independent report-only runner. Execution readiness is separate from deployment inference readiness, numeric parity and quantum hardware availability. A source process completing does not establish research parity; generated artifacts retain their original provenance and NOT COMPARABLE verification until a valid comparison is performed.
+
+See [execution validation](docs/execution_validation_report.md) for what was actually tested and remaining limitations.

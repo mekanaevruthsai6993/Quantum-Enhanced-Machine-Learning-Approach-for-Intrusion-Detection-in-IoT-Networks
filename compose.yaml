@@ -1,0 +1,51 @@
+x-qso: &qso
+  build: .
+  image: quantum-security-operations:local
+  env_file: .env
+  environment:
+    QSO_DATABASE_URL: sqlite:////app/data/quantum_security_operations.db
+    PYTHONDONTWRITEBYTECODE: "1"
+    MPLCONFIGDIR: /tmp/matplotlib
+  read_only: true
+  tmpfs:
+    - /tmp
+  volumes:
+    - type: bind
+      source: ./data
+      target: /app/data
+    - type: bind
+      source: ./artifacts
+      target: /app/artifacts
+      read_only: true
+    - type: bind
+      source: ./Classical Machine Learning
+      target: /app/Classical Machine Learning
+      read_only: true
+    - type: bind
+      source: ./Pure Quantum
+      target: /app/Pure Quantum
+      read_only: true
+    - type: bind
+      source: ./Hybrid Quantum
+      target: /app/Hybrid Quantum
+      read_only: true
+  init: true
+  restart: unless-stopped
+
+services:
+  api:
+    <<: *qso
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=5)"]
+      interval: 20s
+      timeout: 10s
+      start_period: 120s
+      retries: 5
+  worker:
+    <<: *qso
+    command: ["python", "-m", "workers.worker"]
+    depends_on:
+      api:
+        condition: service_healthy
